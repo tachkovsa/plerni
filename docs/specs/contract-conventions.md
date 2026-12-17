@@ -37,6 +37,6 @@ Every convention below is stated as a **checkable rule** — each must be enforc
 
 ## 6. Executable no-AI workflow inventory
 
-- **R6.1.** Every workflow declares its no-AI completion path in a machine-readable inventory (a JSON registry in `packages/contracts`, introduced with the first workflows).
-- **R6.2.** A CI check — landing in P1 with the first workflows — verifies every inventory entry references an **existing** no-AI acceptance-test ID (the declaration without an executable path is a lint failure). Spec §12's gate table gains this row when the mechanism lands.
+- **R6.1.** Every workflow declares its no-AI completion path (and, for user-facing workflows, `userGuide: { slug, roles, screenshots[] }` per [ADR-0023](../adr/0023-product-ux-pipeline-demo-docs-and-ops.md)) in a machine-readable inventory (a JSON registry in `packages/contracts`, introduced with the first workflows).
+- **R6.2.** A CI check (`spec-trace`, landing in P1 with the first workflows per [ADR-0022](../adr/0022-autonomous-sdd-tdd-falsification-and-bug-ownership.md)) verifies every inventory entry and active `Spec Card` `AC-*` ID references an **existing** acceptance-test ID that actually executed and passed in CI. Spec §12's gate table tracks this check.
 - **R6.3.** The assistant-absent UI state is a fixture-gallery state (spec §9), reviewed like any other workflow surface.

@@ -4,10 +4,20 @@
 
 ## Verification
 
-<!-- Principle 19: "done" starts verification. What did you run, what did you observe? -->
+<!-- Principle 19: "done" starts verification. Link CI artifacts and observed output on the exact HEAD SHA (ADR-0022). -->
 - [ ] I ran the changed path and observed the result (paste evidence: commands, output, revision)
-- [ ] Role-chain walkthrough added/updated for any user-facing feature (spec §12)
-- [ ] Behavior-changing PR → docs updated in the same change (doc-coupling gate)
+- [ ] Role-chain walkthrough, demo-seed update, and user-guide screenshots added/updated for any user-facing feature (spec §12, ADR-0023)
+- [ ] Behavior-changing PR → docs & `docs/architecture/` updated in the same change (or explicit `Docs-impact: none` rationale)
+
+## TEST-AMENDMENT (if any)
+
+<!-- Required if any frozen [AC-*] test expectation changed: `TEST-AMENDMENT: <AC-ID> | reason | old -> new`. Otherwise `None`. -->
+None
+
+## Spotted Bugs & Ownership
+
+<!-- Principle 20 (ADR-0022): every defect spotted during work/review is either fixed in-PR with a regression test or filed as a sanitized GitHub issue (`#NNN`). Never silence or leave unowned TODOs. -->
+None observed during falsification pass.
 
 ## Risk
 

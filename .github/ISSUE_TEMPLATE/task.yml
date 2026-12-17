@@ -17,7 +17,8 @@ body:
   - type: textarea
     id: scope
     attributes:
-      label: Scope and exclusions
+      label: Scope, track (fast | full), allowed_paths, and NOT-list
+      description: Name the delivery track (ADR-0022/0023), allowed_paths, and explicit exclusions (NOT-list)
     validations:
       required: true
   - type: textarea
@@ -27,8 +28,8 @@ body:
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: Observable results, each with its verification method
+      label: Acceptance criteria (AC-<TASK>-XX)
+      description: Observable results with stable AC-* IDs, test tier (unit|contract|integration|e2e), plus NEG and VAC cases for high-risk tasks
     validations:
       required: true
   - type: textarea

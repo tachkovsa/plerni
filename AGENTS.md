@@ -32,7 +32,7 @@ Read the spec first: `docs/specs/` is the source of truth. The binding invariant
 
 ## 3. Process
 
-Spec-driven development → plan → tasks; TDD where it pays; role-chain walkthrough per feature; conventional commits + role-only `AI-assisted: yes` trailer. Human DCO sign-off is not required at the current stage. An agent may merge a PR once its review is clean, every review thread is replied to and resolved, and CI is green. See CONTRIBUTING.md and GOVERNANCE.md.
+Spec-driven development (`Spec Card` with `AC-*` IDs, `NOT-list`, `allowed_paths`) → plan → tasks; Red-Green TDD where it pays (frozen `[AC-*]` test contracts; any change to a frozen expectation requires an explicit `TEST-AMENDMENT: <AC-ID> | reason | old -> new` entry); role-chain walkthrough + user-guide screenshot capture for user-facing features; conventional commits + role-only `AI-assisted: yes` trailer. Portable role skills live in `.agents/skills/` (see [ADR-0022](docs/adr/0022-autonomous-sdd-tdd-falsification-and-bug-ownership.md) and [ADR-0023](docs/adr/0023-product-ux-pipeline-demo-docs-and-ops.md)). Multi-agent waves follow the context-economics and adaptive RAM rules in `.agents/skills/plerni-orchestrator/SKILL.md`. Human DCO sign-off is not required at the current stage. An agent may merge a PR once its falsification review is clean, every review thread is replied to and resolved, and CI is green. See CONTRIBUTING.md and GOVERNANCE.md.
 
 ## 4. Review guidelines
 
@@ -48,9 +48,9 @@ Review against the PR's task specification (the plan section or issue) and the s
 
 ### 4.2 Evidence over claims
 
-Verify every claim in the PR description and commit messages against the diff and real command output:
+Verify every claim in the PR description and commit messages against the diff and real CI/command artifacts (falsification-first stance: start from the hypothesis that the PR is incomplete or broken until observed evidence proves otherwise — [ADR-0022](docs/adr/0022-autonomous-sdd-tdd-falsification-and-bug-ownership.md)):
 
-- **BLOCKER:** commit message describes changes absent from the diff (e.g., claims a test case that doesn't exist in the code); PR body claims "gates pass" without pasted output; tests that pass without exercising the risky path (e.g., a renewal/race path that never fired, with `renewals=0` in the evidence); hardcoded switches or feature flags that bypass the path under test **when that path is the task's acceptance target**.
+- **BLOCKER:** commit message describes changes absent from the diff (e.g., claims a test case that doesn't exist in the code); PR body claims "gates pass" without real CI/command evidence; **silent test weakening** (deleting, `.skip`-ing, or relaxing frozen `[AC-*]` assertions without a justified `TEST-AMENDMENT`); tests that pass without exercising the risky path (e.g., a renewal/race path that never fired, with `renewals=0` in the evidence); hardcoded switches or feature flags that bypass the path under test **when that path is the task's acceptance target**; newly added `TODO`/`FIXME` comments without a tracked `#issue` reference (Principle 20).
 - **MAJOR:** missing verification commands in the PR body (task requires running specific commands, none pasted); sleeps used as synchronization primitives instead of real wait conditions; recorded bounds/metrics without assertion in the test code **when the bound is a stated acceptance criterion**; hardcoded switches that bypass the code path under test (general case).
 - **MINOR:** incomplete command output (truncated).
 
