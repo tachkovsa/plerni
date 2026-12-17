@@ -6,9 +6,10 @@ Every convention below is stated as a **checkable rule** — each must be enforc
 
 ## 1. One registry drives every surface
 
-- **R1.1.** All API contracts are zod schemas in `packages/contracts`. REST routes, the generated OpenAPI document, and MCP tool descriptors are produced **from that single registry**. Hand-written OpenAPI or MCP descriptors are forbidden.
+- **R1.1.** All API contracts are zod schemas in `packages/contracts`. REST routes, the generated OpenAPI document, and MCP tool descriptors are produced **from that single registry**. Hand-written OpenAPI or MCP descriptors are forbidden. `RouteContract` declares typed `params`, `query`, `request` (with `requestBodyKind: 'json' | 'raw'`), `success`, `errors`, `mcp` (`'read' | 'write_routine' | 'propose' | false`), and `responseKind` (`'json' | 'sse' | 'stream'`) ([ADR-0019](../adr/0019-p1-foundation-transport-kysely-and-ci-alignment.md)).
 - **R1.2.** Plugin-owned domain contracts live in the plugin and **compose into** the registry at admission (spec §4.7); the kernel never imports a plugin, and no surface is hand-derived from plugin code.
-- **R1.3.** Declarative UI schemas are *declared* per plugin and registered — never generated (presentation metadata has no home in zod, spec §1 invariant 2).
+- **R1.3.** Declarative UI schemas are *declared* per plugin and registered — never auto-generated from business zod contracts (presentation metadata has no home in domain zod, spec §1 invariant 2). All three declarative UI producers — plugin manifest screens (P2), AI-streamed **A2UI 1.0** surfaces (P3), and **Bounded BDUI** portal workspaces/custom forms (late P3 / P4) — validate against one closed host-owned schema package (`@plerni/ui-schema`, rendered through `@plerni/ui-catalog` + `@plerni/ui-renderer`, [ADR-0016](../adr/0016-unified-declarative-ui-a2ui-bdui.md)).
+- **R1.4.** Every UI screen exposes a typed **Screen-to-AI handle** (`PageContextSnapshot` + `ClientUiAction` in `packages/contracts`, [ADR-0017](../adr/0017-persistent-copilot-rail-and-screen-handles.md)) and may expose read/navigation/filter/prefill tools to external browser agents via WebMCP when enabled by tenant policy. Raw DOM scraping for AI context is forbidden; form values enter `PageContextSnapshot` only when marked `aiReadable: true` and may be pre-filled only when marked `aiWritable: true`.
 
 ## 2. Versioning — four independent axes
 
