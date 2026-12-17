@@ -36,20 +36,20 @@
 Validated by the predecessor's enterprise deployment; adopted as principles, rewritten — no text or code carried over.
 
 **Product truths** *(each principle names its enforcement or is explicitly culture — the blind panel's audit):*
-1. **The unprepared-user test.** If completing a scenario requires hidden expert knowledge, the design is wrong — not the user. *(Enforcement: role-chain walkthroughs are written for unprepared-persona flows; periodic moderated usability pass before public launch — process gate.)*
+1. **The unprepared-user test (the "12-year-old test").** If completing a scenario requires hidden expert knowledge or a manual, the design is wrong — not the user. *(Enforcement: role-chain walkthroughs are written for unprepared-persona flows; periodic moderated usability pass before public launch — process gate.)*
 2. **Honesty over polish.** Never show a feature the user cannot actually use. *(Enforcement: dead-CTA lint + banned-placeholder-string gate, §12.)*
 3. **AI proposes; humans commit.** Mechanized by the durable-proposal ceremony + proof-of-human step-up (§8).
-4. **No dead ends.** Every screen offers a way back and a search. Where AI is enabled, the assistant is the map; in no-AI mode the map is search + docs + an explicit navigation index (a specified, gallery-tested assistant-absent state — never a dead widget). Every error states what happened, what it means, and the next step. *(Culture + gallery fixture.)*
+4. **No dead ends.** Every screen offers a way back and a search. Where AI is enabled, the assistant is the map; in no-AI mode the map is search (`Cmd+K`) + docs + an explicit navigation index (a specified, gallery-tested assistant-absent state — never a dead widget). Every error states what happened, what it means, and the next step; admin/ops errors use a **two-layer layout** (plain-language summary + next step on top, collapsible technical diagnostics and `traceId` underneath). *(Culture + gallery fixture.)*
 5. **Easy to leave, worth staying.** *(Enforcement: export-reconstruction test §4.5; tenant erasure §5.)*
-6. **Success is visible in the data**, not only in a toast — and an action's consequences are visible on *every affected role's* surface (verified by role-chain walkthroughs, §12).
-7. **Consequences before confirmation** — the **impact-preview contract** (§8) recomputes scope at confirmation time and refuses stale previews.
+6. **Success is visible in the data**, not only in a toast — and an action's consequences are visible on *every affected role's* surface (verified by role-chain walkthroughs, §12). **Simple reversible actions use Undo** rather than modal spam; **long-running async operations never chain the user to a spinner** (allow leaving the screen and return via truthful intermediate state and notification/email).
+7. **Consequences before confirmation & progressive complexity.** Simple settings stay on the surface (`Basic`), complex controls layer cleanly (`Advanced`), and destructive/security-critical actions live in a visually isolated **`Danger Zone`** — backed by the **impact-preview contract** (§8) that recomputes scope at confirmation time and refuses stale previews. Settings live where admins expect them, rescued by universal `Cmd+K` search across settings and sections.
 
 **Interface discipline** *(binds shell and declarative plugin UI by construction; MF-remote UI is enforced by admission lint — §9)*
 8. **Tokens only** — no ad-hoc colors, spacing, radii, shadows, font sizes.
 9. **Muscle memory is sacred** — confirm/cancel order never changes; safe and dangerous actions never share visual priority.
 10. **Color is never the only signal** for status, error, or required fields.
 11. **Real data, slow hardware** — designed and tested against realistic volumes and weak devices.
-12. **Canonical vocabulary** — one name per concept, governed and enforced; user-facing copy is informal, localized, jargon-free.
+12. **Canonical vocabulary & consistent respectful tone** — one name per concept, governed and enforced (`docs/glossary/canonical-terms.json`). User-facing product copy (UI, hints, API errors, emails, notifications, AI replies — excluding legal/contractual texts) is calm, plain, jargon-free, and uses consistent respectful informal address (**«ты»** in RU, **«сен»** in KK; enforced by a mechanical `no-formal-address` ratchet + cross-locale untranslated-string leak check at `K21`, while allowing future tenant tone profiles that never sacrifice clarity or `next_step`).
 
 **Engineering culture**
 13. **ADRs carry the why.**

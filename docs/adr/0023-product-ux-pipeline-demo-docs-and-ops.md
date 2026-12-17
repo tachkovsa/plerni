@@ -49,7 +49,7 @@ Store reusable agent skills in **`.agents/skills/<name>/SKILL.md`** using the op
 - **CI gates activating at `K21` (with `apps/shell`):**
   - `steiger` (FSD layer/slice/public-API enforcement),
   - `token-lint` + `dependency-cruiser` (no raw hex/px/style objects, no `antd`/`lucide-react` outside `@plerni/ui-catalog`, no hover-only action hiding),
-  - `i18n-glossary-lint` (zero hardcoded JSX strings, RU == EN parity, canonical glossary enforcement),
+  - `i18n-glossary-lint` (zero hardcoded JSX strings, RU == EN parity, canonical glossary enforcement, **`no-formal-address` ratchet** enforcing consistent respectful «ты»/«сен» across UI, API errors, emails, and AI replies except legal texts, and **cross-locale leak check** catching untranslated Russian inside `en`/`kk`/`uz` bundles),
   - `honest-ui-lint` (dead-CTA check against `NavigationRegistry`/`RouteContract`, banned placeholder strings),
   - Playwright + `@axe-core/playwright` WCAG 2.2 AA checks across gallery states.
 - **License-audit amendment for dev-only test tools (`K21`):** extend `scripts/gates/license-audit.mjs` with an explicit, narrow `DEV_ONLY_ALLOWED` set admitting **`MPL-2.0` strictly for non-runtime test/e2e devDependencies** (`@axe-core/playwright` / `axe-core`), while keeping `MPL-2.0` strictly **forbidden** in runtime `dependencies` and appliance container images (verified by negative fixture in `gate-health.test.mjs`).
