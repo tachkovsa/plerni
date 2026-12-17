@@ -17,17 +17,21 @@ sequenceDiagram
     alt Contaminated (leaked GUC, role mismatch, or search_path drift)
         App->>Admin: pg_terminate_backend(pid)
         Admin->>PG: Terminate backend
-        App->>Pool: SELECT 1 (verify backend dead) + discardPoolerSessions()
-        Note over App: Retry up to MAX_RETRY (2) on a fresh connection, then fail loudly
+        App->>Pool: SELECT 1 (verify backend dead)
+        Note over App: discardPoolerSessions() closes local pg.Pool sockets<br/>Retry up to MAX_RETRY (2) then fail loudly
     else Clean session
         App->>Pool: SELECT set_config('plerni.tenant_id', :tenantId, true)
         App->>Pool: Read back plerni.tenant_id == :tenantId
+        App->>Pool: assertTenantContext() (application-layer guard)
         opt Plugin SQL execution (ADR-0008)
-            App->>Pool: SET LOCAL ROLE plerni_plugin_<id>
-            App->>Pool: SELECT set_config('search_path', 'plugin_<id>, pg_catalog', true)
+            App->>Pool: SET LOCAL ROLE plerni_plugin_{id}
+            App->>Pool: SELECT set_config('search_path', 'plugin_{id}, pg_catalog', true)
         end
-        App->>Pool: assertTenantContext() + tenant data queries (FORCE RLS)
+        App->>Pool: Tenant data queries (FORCE RLS)
         App->>Pool: COMMIT
+        opt Post-commit replay probe (plugin sessions, ADR-0007/0008)
+            App->>Pool: observeReplay() — discard local pooler sockets if PgBouncer replayed search_path
+        end
     end
 ```
 

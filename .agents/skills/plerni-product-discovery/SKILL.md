@@ -9,7 +9,7 @@ Governed by [ADR-0022](../../../docs/adr/0022-autonomous-sdd-tdd-falsification-a
 
 ## 1. Compact `Spec Card` Format (30–80 lines)
 
-Create `docs/tasks/<TASK_ID>.spec.md` (or populate `.github/ISSUE_TEMPLATE/task.yml`):
+Commit `docs/tasks/<TASK_ID>.spec.md` in the PR (required for offline CI `spec-trace.mjs`; `.github/ISSUE_TEMPLATE/task.yml` mirrors these fields at issue intake):
 
 ```markdown
 ---

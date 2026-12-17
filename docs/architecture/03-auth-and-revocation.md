@@ -16,7 +16,8 @@ sequenceDiagram
     Kernel->>PG: Revoke all active rows in kernel.session
     Kernel->>PG: INSERT audit record + NOTIFY plerni_identity
     Kernel->>PG: COMMIT
-    PG-->>Valkey: Invalidation fan-out (closes active SSE streams)
+    PG-->>Kernel: LISTEN plerni_identity wake-up (K16 / P3 target)
+    Kernel->>Valkey: Publish invalidation fan-out & close active SSE streams (K16 / P3 target)
 
     User->>Kernel: Request with previously issued opaque token
     Note over Kernel: Valkey cache can shorten access, never authorize (spec §6)

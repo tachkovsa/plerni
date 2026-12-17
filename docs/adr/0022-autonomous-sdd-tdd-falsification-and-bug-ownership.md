@@ -28,7 +28,7 @@ Although spec §13 and `CONTRIBUTING.md` already name Spec-Driven Development (S
 
 ### 2. Compact machine-readable `Spec Card` (`Stage 0`)
 
-Every non-trivial task starts with a compact `Spec Card` (30–80 lines, stored in `docs/tasks/<TASK_ID>.spec.md` or structured inside the GitHub Issue via `.github/ISSUE_TEMPLATE/task.yml`):
+Every non-trivial task verified by `spec-trace.mjs` commits a compact `Spec Card` (30–80 lines) at `docs/tasks/<TASK_ID>.spec.md` in the PR (keeping CI and air-gap runs 100% offline with zero GitHub API dependency; `.github/ISSUE_TEMPLATE/task.yml` mirrors the same fields for intake):
 - Frontmatter: `task_id`, `issue`, `risk` (`high | medium | low`), `track` (`fast | full`), `allowed_paths`, `spec_refs`.
 - Sections: `Problem & Surface`, `Invariants`, explicit `NOT-list` (AGENTS.md §4.1), and an **Acceptance Criteria table** with stable IDs:
   - `AC-<TASK>-01..N` (positive functional / contract outcomes, each naming its test tier from ADR-0021),
@@ -53,7 +53,7 @@ Every non-trivial task starts with a compact `Spec Card` (30–80 lines, stored 
 ### 4. Multi-agent context economics & wave discipline (from predecessor measurements)
 
 1. **Orchestrator is a dispatcher, not a reader:** route verbose command output (typecheck, test suites, diffs) to files under `temp/` and inspect tails/conclusions rather than dumping raw logs into the main session context.
-2. **Sub-agents return a path + ≤ 3-line summary**, not full prose essays. Read-only sub-agents operating in isolated worktrees commit reports to a non-gitignored packet branch when needed so worktree auto-pruning cannot discard completed audit work.
+2. **Sub-agents return a path + ≤ 3-line summary**, not full prose essays. All intermediate sub-agent reports and logs stay strictly inside local gitignored `temp/` (never committed or pushed to public remotes, per AGENTS.md §0); read-only sub-agents operating in ephemeral worktrees write to a caller-designated scratch path outside the pruned worktree rather than committing scratch branches.
 3. **One Review Packet per PR, built once before reviewers run:** assemble the full diff, **untruncated call sites of every changed symbol**, touched area invariants, and similar existing implementations into one packet so multiple reviewers do not re-derive context from scratch and broken callers or duplications outside the diff stay visible.
 4. **Fresh agent per review round:** do not resume a builder across rounds 3+ (replaying transcripts multiplies token cost 3×–4×); spawn a fresh agent handed the branch, packet, and structured findings.
 5. **Adaptive RAM caps + post-wave consolidated typecheck barrier:** cap parallel resource-heavy agents (`clamp(floor(available_GiB / 4), 1, 4)`) and run consolidated `typecheck`/builds after merging a wave rather than colliding parallel builds across worktrees.

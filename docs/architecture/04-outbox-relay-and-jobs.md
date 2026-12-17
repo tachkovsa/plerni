@@ -24,7 +24,7 @@ sequenceDiagram
     and Unordered job handoff & fenced execution (no 10s wait)
         Relay->>PG: Single tx: claim job_dispatch → enqueue pg-boss job → mark dispatched
         Boss->>PG: Worker claims job (SKIP LOCKED) + renews heartbeat on reserved direct conn
-        Note over Boss: Lease expiry + missed heartbeat triggers sweeper reclaim; stale fencing token updates 0 rows
+        Note over Boss: Lease expiry + missed heartbeat triggers sweeper reclaim<br/>Stale fencing token updates 0 rows
     end
 ```
 

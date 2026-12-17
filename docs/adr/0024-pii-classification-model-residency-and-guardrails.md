@@ -25,13 +25,14 @@ Every kernel and plugin data field belongs to one semantic sensitivity class (ra
 |---|---|---|---|
 | **`pii:a`** | Non-identifying product / learning signals | Course titles, skill names, anonymized topics, display locale, public bio/expertise tags | Stored structured; permitted in aggregate analytics and external LLMs by default (subject to provider allowlist). |
 | **`pii:b`** | Internal HR / business-sensitive personal data | Employee number, exact org-unit/cost-center ID, performance/assessment ratings, internal mentor notes, budget/compensation fields, ban/moderation reasons | Stored under RLS + RBAC; bulk reads write an audit record (`highestClass`, `rowCount` — never values); excluded from learner/external LLM surfaces unless **both** operation and provider explicitly permit `b` and the call is audited. |
-| **`pii:c`** | Directly identifying or high-risk personal data & secrets | Personal email, phone, passport/government IDs, home address, credentials/tokens, raw free-text resumes/messages containing direct identifiers | Redacted at parse/write boundaries by a canonical fail-closed redactor (256 KiB cap, RU + EN patterns, default-to-deny on malformed/oversized input); never logged or traced; **never transmitted to external LLM providers** under `block` enforcement. |
+| **`pii:c`** | Directly identifying or high-risk personal data & secrets | **(a) Structured auth/delivery identifiers:** account email (`kernel.user_account.email`), phone.<br>**(b) Unstructured free text, uploads & credentials:** raw messages/resumes, passport/government IDs, home address, secrets/tokens | **(a)** Stored under `FORCE RLS` where required for login/recovery/delivery, protected by per-tenant crypto-shredding/DSAR erasure, and redacted at **log, trace, free-text export, and LLM egress** boundaries.<br>**(b)** Redacted at **parse/write** boundaries by the canonical fail-closed redactor (256 KiB cap, RU + EN patterns, default-to-deny on malformed/oversized input); never logged, traced, or sent to external LLM providers. |
 
 *Water-line rule:* a value that can directly identify, contact, or impersonate a natural person outside the platform is at least `pii:b`; a direct contact identifier, government/document ID, or raw credential is `pii:c`.
 
 **PostgreSQL-native annotation + CI driftguard (P1/P2):**
-- Every table column in `apps/kernel/sql/*.sql` and plugin SQL migrations declares its classification via standard PostgreSQL column metadata (`COMMENT ON COLUMN <schema>.<table>.<col> IS 'pii:a|b|c — <short note>';` or structured `-- pii:a|b|c` DDL annotation checked by the migration boundary checker).
-- A **CI PII driftguard** fails migration admission when: (a) a new column lacks a `pii:a|b|c` classification, (b) a `pii:c` column lacks a declared redaction/erasure rule, or (c) an AI prompt builder imports `pii:b` fields without an explicit allowlist declaration.
+- Every table column in `apps/kernel/sql/*.sql` and plugin SQL migrations declares its classification via standard PostgreSQL column metadata: `COMMENT ON COLUMN <schema>.<table>.<col> IS 'pii:a|b|c — <short note>';`.
+- **SQL admission allowlist extension (amending `spec §4.6` & `apps/kernel/src/plugin/fixture-sql.ts`):** extend `fixture-sql.ts` (`RECOGNIZED`) and the P2 SQL admission parser with a narrow allowlist rule permitting `COMMENT ON COLUMN plugin_<id>.<table>.<col> IS '...'` strictly on the plugin's own tables (forbidding comments on foreign schemas, functions, or roles). If `-- pii:a|b|c` DDL tags are also accepted for kernel SQL, they must be parsed prior to comment stripping.
+- A **CI PII driftguard** fails migration admission when: (a) a new column lacks a `pii:a|b|c` classification, (b) a `pii:c` column lacks a declared storage/redaction/erasure rule (mode `(a)` structured auth/delivery vs mode `(b)` parse/write redaction), or (c) an AI prompt builder imports `pii:b` fields without an explicit allowlist declaration.
 - DSAR export and tenant erasure (spec §5) report `piiClasses` in audit metadata without logging raw values.
 
 ### 2. Two-level AI provider residency & PII egress policy (AI Gateway, P3)
@@ -47,9 +48,10 @@ Every kernel and plugin data field belongs to one semantic sensitivity class (ra
 4. **Provenance-first prompt block tagging + fail-closed redactor backstop:**
    - Every prompt builder attaches explicit `piiClass` provenance metadata to each block (`catalog/RAG -> a`, `hr_profile/directory -> b`, `raw_user_input / uploaded_text -> c-suspect`), because class depends on semantics, not regex alone.
    - At the **single AI Gateway egress chokepoint**, the canonical Class-C redactor runs as a fail-closed backstop on free-text blocks to catch leaked identifiers in lower-tagged blocks.
-5. **Enforcement mode (`block` vs `warn`, honest by default):**
-   - Tenant/deployment setting `ai.egress.enforcement` (`'block' | 'warn'`): **defaults to `'block'` (fail-closed)** on air-gap and regulated profiles, and may be configured to `'warn'` only by an audited tenant-admin decision during rollout.
-   - When `highestClass > effectiveMaxClass`: under `'block'`, the gateway refuses the call with a typed error (`FORBIDDEN` + clear `next_step`) and writes `ai.pii.egress_blocked` to audit (operation, provider, highestClass, block kinds — never raw payloads). It **never silently drops** context blocks to produce a degraded hidden answer (honesty over polish, Principle 2).
+5. **Enforcement mode (`block` vs `warn`, fail-closed globally by default):**
+   - Tenant/deployment setting `ai.egress.enforcement` (`'block' | 'warn'`): **defaults to `'block'` (fail-closed) across ALL deployment profiles** (air-gap, regulated, and standard SaaS).
+   - Opt-in `'warn'` mode (enabled only by an audited tenant-admin decision during staged rollout) applies **exclusively to `pii:b` over-ceiling calls** (recording `ai.pii.egress_warned` in audit without raw values). **`pii:c` transmission to any external LLM provider is ALWAYS fail-closed (`403 FORBIDDEN`, `ai.pii.egress_blocked`), even when `ai.egress.enforcement = 'warn'`.**
+   - Under `'block'`, any `highestClass > effectiveMaxClass` refuses the call with `FORBIDDEN` + actionable `next_step` and writes `ai.pii.egress_blocked` to audit (operation, provider, highestClass, block kinds — never raw payloads). The gateway **never silently drops** context blocks to produce a degraded hidden answer (honesty over polish, Principle 2).
    - Every allowed `pii:b` egress is audited (`ai.pii.egress_allowed`, metadata only).
 6. **Outbound webhook parity (honest reservation):** outbound webhook subscriptions (`ADR-0018`) reserve `maxPiiClass` as a read-only field (default `'a'`) until payload-level PII gating lands in the `webhooks` plugin—never rendered as an active toggle while unenforced.
 
@@ -59,9 +61,9 @@ To keep guardrails fast, auditable, and reliable even on local 8B–32B models, 
 
 1. **Pre-pass (`applyScopePolicy` — zero LLM cost):** deterministic rules/intent classifier evaluated *before* calling the LLM against configurable off-scope categories (e.g., legal/labor-law advice, medical/psychological crisis, restricted HR compensation/dismissal topics — extensible per plugin/tenant via manifest policy). Off-scope prompts short-circuit before incurring token cost or sending data to a provider.
 2. **Post-pass (`verifyResponseGrounding`):** validates that entity references, IDs, and titles cited in the assistant's response exist in the turn's authorized MCP/RAG context (closing hallucinated courses, roles, links, or policies). Ungrounded references trigger a deterministic `no_source` refusal rather than presenting invented facts.
-3. **Server-constructed `RefusalCard` (A2UI 1.0 Macro-Template, ADR-0016):**
-   - Built purely server-side from a typed `RefusalEnvelope` (`reason`, `redirect`, `headlineKey`, `messageKey`, `ctaLabelKey`, `ctaHref: string | null`)—never from LLM-generated prose or URLs.
-   - `ctaHref` is resolved strictly from a server-owned same-origin route/contact map (or `null`, in which case the CTA button is omitted to prevent dead CTAs per Principle 2).
+3. **Server-constructed `RefusalCard` (A2UI 1.0 Macro-Template `ui.show_refusal`, ADR-0016):**
+   - Built purely server-side from a typed `RefusalEnvelope` (`reason`, `redirect`, `headlineKey`, `messageKey`, `ctaLabelKey`, `ctaTarget: { routeId: string; params?: Record<string, string> } | null`) — never from LLM-generated prose or raw URLs, and **immune to agent `updateDataModel` mutations** (matching `ProposalCard`, ADR-0016).
+   - `ctaTarget` resolves strictly against the actor's `NavigationRegistry` (ADR-0017; or `null`, in which case the CTA button is omitted to prevent dead CTAs per Principle 2).
    - Triggered guardrails are logged in audit/telemetry by `reason` (without raw PII) so admins can tune policies safely.
 
 ## Consequences

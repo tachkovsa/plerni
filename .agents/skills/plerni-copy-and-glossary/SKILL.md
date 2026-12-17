@@ -9,8 +9,8 @@ Governed by [ADR-0023](../../../docs/adr/0023-product-ux-pipeline-demo-docs-and-
 
 ## Checklist (applies to BOTH UI and backend-only waves)
 
-1. **The 12-year-old test on every user-visible string:**
-   - Applies to API `message` + `next_step`, email subjects/bodies, notification texts, empty states, confirmation dialogs, and labels.
+1. **The 12-year-old test on every localized user-visible string:**
+   - Applies to shell UI copy, shell-rendered error states (mapped from kernel `(code, reason)`), email subjects/bodies, notification texts, empty states, confirmation dialogs, and AI replies. (Technical kernel wire errors in `apps/kernel/src/transport/` stay English-only per ADR-0014 for API/integration callers, while still providing clear `message` + `next_step`.)
    - Reject raw developer jargon, stack traces, internal SQL/table names, and bureaucratic Russian («осуществление прохождения» → «пройти курс»).
 2. **Error completeness (`R3.1` / Principle 4):**
    - Every error states: (a) what happened, (b) what it means, and (c) an actionable `next_step`.

@@ -10,9 +10,9 @@ Governed by [ADR-0022](../../../docs/adr/0022-autonomous-sdd-tdd-falsification-a
 ## 1. Track Selection
 
 - **Fast Track** (bugfixes, refactors inside existing contracts, non-UI kernel tasks):
-  `Spec Card / Issue → Contract + Red Tests → Implementer → Gates → Falsification Review → Squash-Merge`.
+  `Spec Card / Issue → Contract + Red Tests → Implementer → Gates → Falsification Review (+ docs/ai/model-routing.md receipt for risk: high) → Squash-Merge`.
 - **Full Product Feature Track** (new user-facing feature, shell route, declarative plugin screen/widget, A2UI Macro-Template, BDUI block):
-  `Discovery & Spec Card → Viability Stress-Test → UX/FSD Design → Editorial Check → Gallery + SDD/TDD Implementation → Visual QA + Falsification Review → Demo Seed & User Docs → Squash-Merge`.
+  `Discovery & Spec Card → Viability Stress-Test → UX/FSD Design → Editorial Check → Gallery + SDD/TDD Implementation → Visual QA + Falsification Review (+ docs/ai/model-routing.md receipt for risk: high) → Demo Seed & User Docs → Squash-Merge`.
 
 ## 2. Context Economics (Mandatory)
 
