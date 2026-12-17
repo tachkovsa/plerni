@@ -52,7 +52,7 @@ Plerni prioritizes a thoroughly verified foundation over rushing an early pilot.
    - **Dedicated `kysely` PR (`0.29.6` → `0.29.9`):** must re-run Spike A (`A1–A3`) per [ADR-0002](0002-orm-data-layer.md) and confirm no Kysely `Migrator` session-lock usage enters kernel paths.
    - **Dedicated major upgrade PRs (spec §14):**
      - **Node 26 Active LTS (`.nvmrc`):** must re-run [ADR-0006](0006-ipc-flow-control.md) IPC harness (`B1–B6`, verifying N-API native modules and libuv `onread` under Node 26) alongside full kernel CI.
-     - **TypeScript 7.0.2:** must re-run the `A5` typecheck-RSS benchmark per [ADR-0002](0002-orm-data-layer.md).
+     - **TypeScript 7.0.2:** adopted per [ADR-0021](0021-ts7-fast-testing-e2e-and-antiduplication-gates.md) (paired with fast native linting instead of legacy `typescript-eslint` bridges); must re-run the `A5` typecheck-RSS benchmark per [ADR-0002](0002-orm-data-layer.md).
      - **pnpm 12.x** and **Hono 5.x vs 4.13.x** (evaluated during #107).
    - Refresh [ADR-0005](0005-ui-kit-token-compiler.md) scaffold pins (`antd`, `lucide-react`, `vite`) when scaffolding `apps/shell` in `K21`.
 

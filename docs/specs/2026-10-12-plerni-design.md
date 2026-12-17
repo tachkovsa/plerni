@@ -334,7 +334,8 @@ Kernel correlates HTTP → plugin IPC → jobs → events → AI calls; plugin-s
 | Gate health | negative fixtures proving each gate blocks (and fails CLOSED) | fixture passes |
 | File-size ratchet | max-LOC-per-file budget, ratcheting down (god-file prevention) | over budget |
 | Test quality | duplicate-test detection (title/body similarity), assertion-density lint (no `toBeDefined`-only suites), skip/todo budget | violation |
-| Dead code | knip (unused exports/files/deps) | new dead code |
+| Dead code & duplication | knip + jscpd + `contract-uniqueness` (no duplicate CRUD/list routes per `resourceType`) + `single-source-scope` (no raw edge/closure SQL outside `directory/scope.ts`, [ADR-0021](../adr/0021-ts7-fast-testing-e2e-and-antiduplication-gates.md)) | new dead code, duplicated handlers/scopes, or duplicate list endpoints |
+| Test budgets | 4-tier split (`unit`/`contract`/`integration`/`e2e`), PG template DB cloning, `--max-old-space-size`, pool leak check ([ADR-0021](../adr/0021-ts7-fast-testing-e2e-and-antiduplication-gates.md)) | RSS/duration ceiling breach or leaked handles |
 | i18n discipline | hardcoded user-facing string lint | any hit |
 | Doc coupling | path-based heuristic (changes under `src/`, `contracts/`, `migrations/` require doc-tree changes) + PR-template declaration; AI classification advisory only | missing docs |
 | Vocabulary | terminology lint over locale files against the canonical glossary (principle 12) | non-canonical term |

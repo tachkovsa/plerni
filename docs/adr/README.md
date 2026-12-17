@@ -30,3 +30,4 @@ The pre-implementation decision record (32 decisions with evidence and flip cond
 - [0018 — Bidirectional webhooks and synchronous hook boundary](0018-bidirectional-webhooks-and-sync-hook-boundary.md) (Proposed)
 - [0019 — P1 foundation alignment: Hono transport, unified auth, Kysely drift enforcement, kernel CI, and P2 supervisor posture](0019-p1-foundation-transport-kysely-and-ci-alignment.md) (Proposed)
 - [0020 — Enterprise scale (10K–1M employees), PostgreSQL 16+ compatibility, read replicas, and InfoSec seams](0020-enterprise-scale-10k-to-1m-and-infosec-seams.md) (Proposed)
+- [0021 — TypeScript 7 adoption, 4-tier memory-bounded testing, E2E-ready frontend contract, and API/scope anti-duplication gates](0021-ts7-fast-testing-e2e-and-antiduplication-gates.md) (Proposed)
