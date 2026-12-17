@@ -40,12 +40,12 @@ OS-level CUAs introduce a critical threat-model shift: because synthetic OS clic
 
 ### 3. Typed client UI actions (`ClientUiAction`) over A2UI 1.0 `callRendererFunction`
 
-Every `callRendererFunction` invocation carries `expectedRouteEpoch`; if `expectedRouteEpoch !== currentRouteEpoch`, the shell rejects it with `CONCURRENCY_CONFLICT` (`stale_screen`) rather than acting on a screen the user just navigated away from.
+Every `callRendererFunction` invocation carries `expectedRouteEpoch`; if `expectedRouteEpoch !== currentRouteEpoch`, the shell rejects it with `CONCURRENCY_CONFLICT` (`reason: 'stale_screen'`; adding `'stale_screen'` to the closed `ERROR_REASONS` set in `@plerni/contracts` lands as an explicit contract PR per [ADR-0014](0014-error-envelope.md)) rather than acting on a screen the user just navigated away from.
 
 - `shell.navigateTo({ routeId, params?, query?, expectedRouteEpoch })`: resolves strictly against the actor's `NavigationRegistry` (raw/external URLs forbidden). Automatic navigation is allowed only when `!isDirty` and the turn did not ingest untrusted content; otherwise it renders a clickable action chip with `requiresUserActivation: true`.
 - `screen.applyFilter` / `screen.highlight`: updates local view state and renders a persistent banner (*"Filter applied by assistant [Reset]"*).
 - `screen.prefillForm({ formId, values, expectedRouteEpoch })`: writes **only** to fields explicitly marked `aiWritable: true` in the form schema, **refuses to overwrite `dirtyFields`** without explicit user confirmation, requires `requiresUserActivation: true` if the turn ingested untrusted content, marks fields with an "AI-filled" indicator, and **never auto-submits**.
-- `proposal.openModal({ proposalId })`: opens `ProposalCard`, which fetches authoritative arguments from `GET /proposals/:proposalId` (ADR-0016).
+- `proposal.openModal({ proposalId })`: opens `ProposalCard`, which fetches authoritative arguments from `GET /kernel/proposals/:proposalId` (ADR-0016).
 - `shell.openExternalUrl({ url })`: strictly `requiresUserActivation: true` + host allowlist check.
 
 ### 4. WebMCP adapter over `ScreenRegistry` (external browser agents)
